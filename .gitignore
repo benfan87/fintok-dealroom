@@ -1,0 +1,8 @@
+.env
+files/
+inbox/
+backups/
+demo-docs/
+.night-shift.json
+node_modules/
+*.log

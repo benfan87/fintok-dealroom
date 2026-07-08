@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fintok Deal Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#ffffff; --panel:#ffffff; --panel2:#f6f5f2; --line:#e8e6e1;
+    --text:#1c1917; --muted:#6f6a63; --faint:#a39e96;
+    --gold:#9a6b15; --gold-dim:#c9a95c; --green:#177245; --red:#bb3a2e; --blue:#2458b3;
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh}
+  button{font-family:var(--sans);cursor:pointer}
+  input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--text)}
+  ::placeholder{color:var(--faint)}
+  h2{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-family:var(--serif);font-weight:600;font-size:17px}
+  .brand .sub{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+  .chips{display:flex;gap:8px;align-items:center}
+  .chip{font-family:var(--mono);font-size:11px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chip.live{color:var(--green);border-color:#cde3d5}
+  .btn{background:var(--text);color:#fff;border:0;border-radius:8px;font-weight:500;font-size:13px;padding:8px 16px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn2{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:12.5px;padding:7px 13px}
+  .btn2:hover{border-color:var(--text);color:var(--text)}
+
+  /* next actions strip */
+  #actions{display:flex;gap:7px;align-items:center;padding:7px 18px;border-bottom:1px solid var(--line);overflow-x:auto;min-height:38px}
+  #actions .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+  .act{display:flex;gap:7px;align-items:center;font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;cursor:pointer;background:#fff}
+  .act b{font-weight:600}
+  .act.overdue{border-color:#eaccc8;color:var(--red);background:#fdf8f7}
+  .act.today{border-color:#e6d7ab;color:var(--gold);background:#fcf9f0}
+  .act.docs{color:var(--blue);border-color:#ccd9ef}
+  .act.upcoming{color:var(--muted)}
+
+  /* board */
+  #board{display:flex;gap:9px;padding:10px 18px 14px;overflow-x:auto;align-items:flex-start}
+  .col{min-width:212px;width:212px;flex-shrink:0}
+  .col-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 4px}
+  .col-head .name{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .col-head .n{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  .col-body{display:flex;flex-direction:column;gap:6px;min-height:40px;border-top:1px solid var(--line);padding-top:7px}
+  .col .decision{font-size:10.5px;color:var(--faint);font-style:italic;padding:0 2px 5px;line-height:1.35}
+  .deal-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+  .deal-card:hover{border-color:var(--text)}
+  .deal-card .addr{font-family:var(--serif);font-size:13px;font-weight:600;line-height:1.25}
+  .deal-card .meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .deal-card .flags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:999px}
+  .pill.miss{background:#f8ebe9;color:#9c3128}
+  .pill.ok{background:#e9f2ec;color:#1b5e3c}
+  .pill.info{background:#eaeff8;color:#2a4d94}
+  .pill.gold{background:#f7f0dd;color:#8a5f12}
+
+  /* drawer */
+  #drawer{position:fixed;top:0;right:-620px;width:600px;max-width:96vw;height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(28,25,23,.07);z-index:20;transition:right .25s ease;overflow-y:auto}
+  #drawer.open{right:0}
+  #overlay{position:fixed;inset:0;background:rgba(28,25,23,.22);z-index:15;display:none}
+  #overlay.show{display:block}
+  .dwrap{padding:16px 20px 44px}
+  .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .dhead .addr{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.25}
+  .dhead .close{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 11px;font-size:12px}
+  .decision-line{font-size:12px;color:var(--gold);font-style:italic;margin:4px 0 10px}
+  .stage-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;background:var(--panel2);border-radius:8px;padding:11px 13px;margin-bottom:14px}
+  .fact{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;border-bottom:1px dashed #dedbd4;padding-bottom:5px}
+  .fact .k{color:var(--faint)}
+  .fact .v{color:var(--text);text-align:right;font-weight:500}
+  .facts input{padding:4px 7px;font-size:12px;width:130px}
+
+  .check{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+  .check-item{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 9px;border-radius:6px;background:var(--panel2)}
+  .check-item.yes{color:var(--green);cursor:pointer;background:#eff5f0}
+  .check-item.no{color:var(--red);background:#faf1ef}
+  .check-item .mono{font-family:var(--mono);font-size:11px}
+  .doc-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px}
+  .doc-row:hover .t{color:var(--gold)}
+  .doc-row .type{font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap}
+  .doc-row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .intake{display:flex;gap:7px;align-items:center;margin:10px 0 18px;flex-wrap:wrap}
+  .intake select{max-width:170px}
+  .logrow{display:flex;gap:7px;margin-bottom:8px}
+  .logrow input[type=text]{flex:1}
+  .tl{margin-top:8px}
+  .tl-item{display:flex;gap:9px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .tl-item .d{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap;padding-top:1px}
+  .tl-item .s{color:var(--gold-dim);font-family:var(--mono);font-size:10px;text-transform:uppercase;padding-top:2px}
+  .ai-row{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+  #ai-out{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;font-size:13px;white-space:pre-wrap}
+  #ai-out.show{display:block}
+  #ai-out strong{color:var(--gold)}
+  .srcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .src{font-family:var(--mono);font-size:10.5px;background:#fff;border:1px solid var(--line);color:var(--muted);padding:3px 9px;border-radius:999px;cursor:pointer}
+  .src:hover{color:var(--text);border-color:var(--text)}
+  .gaps{margin-top:10px;font-size:12px;color:var(--muted)}
+  .gaps .g{color:var(--blue)}
+
+  /* bottom */
+  #bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;padding:12px 18px 30px;border-top:1px solid var(--line)}
+  @media(max-width:820px){#bottom{grid-template-columns:1fr}}
+  .feed-item{display:flex;gap:9px;padding:5px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:baseline;font-size:12.5px}
+  .feed-item:hover .t{color:var(--gold)}
+  .feed-item .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .feed-item .m{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  #g-ans{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-top:10px;font-size:13px;white-space:pre-wrap}
+  #g-ans.show{display:block}
+
+  /* modals */
+  .modal{display:none;position:fixed;inset:0;background:rgba(28,25,23,.28);z-index:30;align-items:flex-start;justify-content:center;padding:6vh 20px}
+  .modal.show{display:flex}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(28,25,23,.14);max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:24px 28px}
+  .sheet h3{font-family:var(--serif);font-size:18px;margin-bottom:14px}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .form label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--faint)}
+  .form .wide{grid-column:1/-1}
+  .reader-title{font-family:var(--serif);font-size:18px;margin-bottom:2px}
+  .reader-slug{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-bottom:14px}
+  .reader-content{font-size:13px;white-space:pre-wrap}
+  .thinking{color:var(--muted);font-style:italic}
+  .empty{color:var(--faint);font-size:12.5px;padding:6px 2px}
+  footer{text-align:center;font-family:var(--mono);font-size:9.5px;color:var(--faint);padding:12px;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Fintok Deal Room</h1><span class="sub">second brain &middot; local</span></div>
+  <div class="chips">
+    <span class="chip" id="st-pages">&hellip;</span>
+    <span class="chip live">&#9679; local</span>
+    <a href="/map" class="chip" style="text-decoration:none">&#10687; map</a>
+    <button class="btn2" onclick="openAddFiles()">&#8682; Add files</button>
+    <button class="btn" onclick="openNewDeal()">+ New deal</button>
+  </div>
+</header>
+
+<div id="actions"><span class="lbl">Needs attention</span><span class="empty">Loading&hellip;</span></div>
+
+<div id="board"><div class="empty" style="padding:14px 18px">Loading pipeline&hellip;</div></div>
+
+<div id="bottom">
+  <section>
+    <h2>Market intel &middot; latest</h2>
+    <div id="intel"><div class="empty">Loading&hellip;</div></div>
+  </section>
+  <section>
+    <h2>Search everything</h2>
+    <div style="display:flex;gap:8px">
+      <input id="gq" placeholder="Keyword, theme, address&hellip;" style="flex:1">
+      <button class="btn2" onclick="globalAsk()" title="Cited AI answer — costs a few cents">Ask AI</button>
+    </div>
+    <div id="gres"></div>
+    <div id="g-ans"></div>
+  </section>
+</div>
+
+<footer>ALL DATA LOCAL &middot; PGLITE + OLLAMA &middot; AI ONLY WHEN YOU PRESS A BUTTON</footer>
+
+<div id="overlay" onclick="closeDrawer()"></div>
+<aside id="drawer"><div class="dwrap" id="dwrap"></div></aside>
+
+<div class="modal" id="newdeal"><div class="sheet">
+  <h3>New deal</h3>
+  <div class="form">
+    <label class="wide">Address<input id="nd-address" placeholder="845 S Kenmore Ave, Los Angeles, CA"></label>
+    <label>Submarket<input id="nd-submarket" placeholder="Koreatown"></label>
+    <label>Property type<input id="nd-property_type" placeholder="Multifamily, Class C"></label>
+    <label>Units<input id="nd-units" placeholder="12"></label>
+    <label>Year built<input id="nd-year_built" placeholder="1963"></label>
+    <label>Asking price<input id="nd-asking_price" placeholder="2775000"></label>
+    <label>Broker<input id="nd-broker" placeholder="Name / shop"></label>
+    <label>Stage<select id="nd-stage"></select></label>
+    <label>Decide-by date<input id="nd-date" type="date"></label>
+    <label class="wide">First next action<input id="nd-action" placeholder="Request rent roll + T-12 from broker"></label>
+    <label class="wide">Notes<textarea id="nd-notes" rows="2" placeholder="Why this deal is interesting"></textarea></label>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button class="btn2" onclick="$('newdeal').classList.remove('show')">Cancel</button>
+    <button class="btn" id="nd-save" onclick="createDeal()">Create deal</button>
+  </div>
+</div></div>
+
+<div class="modal" id="addfiles"><div class="sheet" style="max-width:520px">
+  <h3>Add files to the brain</h3>
+  <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">PDF, Word, Excel, or text. Text is extracted, made searchable, and connected — originals stay on disk.</p>
+  <div class="form">
+    <label class="wide">Destination
+      <select id="af-dest"><option value="__brain__">Market intel / research (no deal)</option></select>
+    </label>
+    <label class="wide" id="af-typewrap" style="display:none">Document type
+      <select id="af-type"></select>
+    </label>
+    <label class="wide">Files<input type="file" id="af-files" multiple></label>
+  </div>
+  <div id="af-log" style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+    <button class="btn2" onclick="$('addfiles').classList.remove('show')">Close</button>
+    <button class="btn" id="af-go" onclick="uploadFiles()">Add to brain</button>
+  </div>
+</div></div>
+
+<div class="modal" id="reader"><div class="sheet">
+  <button class="btn2" style="float:right" onclick="$('reader').classList.remove('show')">close</button>
+  <div class="reader-title" id="r-title"></div>
+  <div class="reader-slug" id="r-slug"></div>
+  <div class="reader-content" id="r-content"></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
+const md = s => esc(s).replace(/^#+\s*(.+)$/gm,'<strong>$1</strong>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const parseMoney = v => { const m = String(v??'').trim().match(/^[^0-9.]*([0-9][0-9,]*\.?[0-9]*)\s*([kKmMbB])?/); if (!m) return NaN; const mult = {k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()] || 1; return Number(m[1].replace(/,/g,''))*mult; };
+const money = v => { if (String(v??'').includes('%')) return String(v); const n = parseMoney(v); return isFinite(n)&&n>0 ? '$'+n.toLocaleString() : (v||''); };
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-deal]'); if (d) return openDeal(d.dataset.deal);
+  const p = e.target.closest('[data-page]'); if (p) return openPage(p.dataset.page);
+});
+let STAGES = [], DOCTYPES = [], currentDeal = null, ALL_DEALS = [];
+
+async function api(path, body, method) {
+  const r = await fetch(path, body instanceof FormData ? {method:'POST',body}
+    : body ? {method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : undefined);
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) { const e = new Error(j.error || r.statusText); e.payload = j; throw e; }
+  return j;
+}
+
+/* ---------- board ---------- */
+async function loadBoard() {
+  const b = await api('/api/board');
+  STAGES = b.stages;
+  ALL_DEALS = b.deals;
+  const byStage = {};
+  for (const d of b.deals) (byStage[d.stage] = byStage[d.stage] || []).push(d);
+  $('board').innerHTML = STAGES.map(s => {
+    const deals = byStage[s.key] || [];
+    return `<div class="col">
+      <div class="col-head"><span class="name">${esc(s.label)}</span><span class="n">${deals.length}</span></div>
+      <div class="decision">${esc(s.decision)}</div>
+      <div class="col-body">${deals.map(cardHtml).join('') || '<div class="empty">—</div>'}</div>
+    </div>`;
+  }).join('');
+}
+
+function cardHtml(d) {
+  const f = d.fields;
+  const p = parseMoney(f.asking_price), u = parseFloat(String(f.units));
+  const ppu = isFinite(p)&&p>0&&isFinite(u)&&u>0 ? money(Math.round(p/u))+'/unit' : '';
+  const meta = [f.units && f.units+' units', ppu, f.going_in_cap && f.going_in_cap+' cap'].filter(Boolean).join(' · ');
+  const flags = [];
+  if (d.stage === 'passed' && f.works_at) flags.push(`<span class="pill gold">works at ${esc(money(f.works_at))}</span>`);
+  else if (d.missing_required > 0) flags.push(`<span class="pill miss">${d.missing_required} doc${d.missing_required>1?'s':''} missing</span>`);
+  else flags.push(`<span class="pill ok">docs complete</span>`);
+  if (f.verdict) flags.push(`<span class="pill info">${esc(f.verdict)}</span>`);
+  return `<div class="deal-card" data-deal="${esc(d.slug)}">
+    <div class="addr">${esc(f.address || d.title)}</div>
+    ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
+    <div class="flags">${flags.join('')}</div>
+  </div>`;
+}
+
+/* ---------- next actions ---------- */
+async function loadActions() {
+  const items = await api('/api/next-actions');
+  const strip = items.slice(0, 12).map(a =>
+    `<span class="act ${a.urgency}" data-deal="${esc(a.deal)}">
+      ${a.date ? `<b>${esc(a.date.slice(5))}</b>` : ''}${esc(a.text)} <span style="opacity:.65">· ${esc(a.address.split(',')[0])}</span>
+    </span>`).join('');
+  $('actions').innerHTML = `<span class="lbl">Needs attention</span>` +
+    (strip || '<span class="empty">Nothing urgent — add decide-by dates to active deals.</span>');
+}
+
+/* ---------- drawer ---------- */
+async function openDeal(slug) {
+  currentDeal = slug;
+  $('overlay').classList.add('show');
+  $('drawer').classList.add('open');
+  $('dwrap').innerHTML = '<div class="empty">Loading deal&hellip;</div>';
+  try {
+    const d = await api('/api/deal?slug=' + encodeURIComponent(slug));
+    renderDrawer(d);
+  } catch (e) {
+    $('dwrap').innerHTML = `<div class="empty">Couldn't load deal — ${esc(e.message)}
+      <button class="btn2" data-deal="${esc(slug)}" style="margin-left:8px">Retry</button>
+      <button class="btn2" onclick="closeDrawer()">Close</button></div>`;
+  }
+}
+
+function factRow(k, label, v, isMoney) {
+  return `<div class="fact"><span class="k">${label}</span><span class="v" data-f="${k}">${esc(isMoney ? money(v) : (v || '—'))}</span></div>`;
+}
+
+function renderDrawer(d) {
+  const f = d.fields;
+  const stageSel = STAGES.map(s => `<option value="${s.key}" ${s.key===d.stage?'selected':''}>${esc(s.label)}</option>`).join('');
+  const docTypeSel = DOCTYPES.map(t => `<option value="${t.key}">${esc(t.label)}</option>`).join('');
+  $('dwrap').innerHTML = `
+    <div class="dhead">
+      <div><div class="addr">${esc(f.address || d.title)}</div></div>
+      <button class="close" onclick="closeDrawer()">close</button>
+    </div>
+    <div class="decision-line">This stage's decision: ${esc(d.decision)}</div>
+    <div class="stage-row">
+      <select id="d-stage" onchange="stageChanged()">${stageSel}</select>
+      ${d.stage !== 'passed' ? `<button class="btn2" onclick="passDeal()">Pass on this deal</button>` : ''}
+    </div>
+    <div class="facts">
+      ${factRow('units','Units',f.units)}${factRow('year_built','Year built',f.year_built)}
+      ${factRow('asking_price','Asking',f.asking_price,1)}${factRow('offer_price','Offer',f.offer_price,1)}
+      ${factRow('noi_in_place','In-place NOI',f.noi_in_place,1)}${factRow('going_in_cap','Going-in cap',f.going_in_cap)}
+      ${factRow('occupancy','Occupancy',f.occupancy)}${factRow('avg_rent','Avg rent',f.avg_rent)}
+      ${factRow('loan_terms','Loan',f.loan_terms)}${factRow('broker','Broker',f.broker)}
+      ${d.stage==='passed' ? factRow('passed_reason','Passed because',f.passed_reason)+factRow('works_at','Works at',f.works_at,1)+factRow('revisit_on','Revisit on',f.revisit_on) : ''}
+    </div>
+
+    <h2>Checklist — required before this decision</h2>
+    <div class="check">${d.checklist.map(c =>
+      `<div class="check-item ${c.present?'yes':'no'}" ${c.doc_slug?`data-page="${esc(c.doc_slug)}"`:''}>
+        <span class="mono">${c.present?'&#10003;':'&#10007;'}</span> ${esc(c.label)}
+        ${c.present?'':'<span style="margin-left:auto;font-size:11px;color:var(--faint)">add below</span>'}
+      </div>`).join('') || '<div class="empty">No required docs at this stage.</div>'}
+    </div>
+
+    <h2 style="margin-top:18px">Documents on this deal (${d.docs.length})</h2>
+    ${d.docs.map(doc =>
+      `<div class="doc-row" data-page="${esc(doc.slug)}">
+        <span class="type">${esc(doc.doc_type)}</span><span class="t">${esc(doc.title)}</span>
+        <span class="type">${esc(doc.doc_date||'')}</span>
+      </div>`).join('') || '<div class="empty">No documents yet.</div>'}
+    <div class="intake">
+      <select id="in-type">${docTypeSel}</select>
+      <input type="file" id="in-file" style="max-width:200px">
+      <button class="btn2" id="in-go" onclick="uploadDoc()">Add document</button>
+    </div>
+
+    <h2>Log a call, email, or note</h2>
+    <div class="logrow">
+      <select id="log-src"><option>call</option><option>email</option><option>note</option></select>
+      <input type="text" id="log-text" placeholder='e.g. Broker says seller will carry 10% at 6%'>
+      <button class="btn2" id="log-go" onclick="logEntry()">Log</button>
+    </div>
+
+    <div class="ai-row">
+      <button class="btn2" id="cc-btn" onclick="runCrosscheck()" title="Compares OM vs T-12 vs rent roll vs your call log — a few cents">&#9878; Cross-check documents</button>
+      <input type="text" id="deal-q" placeholder="Ask about this deal&hellip;" style="flex:1;min-width:170px">
+      <button class="btn2" id="dq-btn" onclick="askDeal()">Ask</button>
+    </div>
+    <div id="ai-out"></div>
+
+    <h2 style="margin-top:20px">Timeline</h2>
+    <div class="tl">${d.timeline.map(t =>
+      `<div class="tl-item"><span class="d">${esc(t.date)}</span><span class="s">${esc(t.source||'')}</span>
+       <span>${esc(t.summary)}${t.detail?` — <span style="color:var(--muted)">${esc(t.detail)}</span>`:''}</span></div>`).join('')
+      || '<div class="empty">Nothing logged yet.</div>'}
+    </div>`;
+}
+
+function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); currentDeal=null; }
+
+async function stageChanged() {
+  const stage = $('d-stage').value;
+  try {
+    const d = await api('/api/deal/update', { slug: currentDeal, stage });
+    renderDrawer(d); loadBoard(); loadActions();
+  } catch (e) {
+    alert('Stage change failed: ' + e.message);
+    try { renderDrawer(await api('/api/deal?slug=' + encodeURIComponent(currentDeal))); } catch {}
+  }
+}
+
+async function passDeal() {
+  const reason = prompt('Why are you passing? (one line — this is your future comp set)');
+  if (reason === null) return;
+  const works = prompt('At what price would it have worked? (optional)') || '';
+  const revisit = prompt('Revisit on (YYYY-MM-DD, optional — e.g. when their loan matures or the listing goes stale)') || '';
+  try {
+    const d = await api('/api/deal/update', { slug: currentDeal, stage: 'passed', passed_reason: reason, works_at: works, revisit_on: revisit });
+    renderDrawer(d); loadBoard(); loadActions();
+  } catch (e) {
+    alert('Pass failed — your reason was NOT saved: ' + e.message + '\n\nYour text (copy it):\nReason: ' + reason + (works ? '\nWorks at: ' + works : ''));
+  }
+}
+
+async function uploadDoc() {
+  const file = $('in-file').files[0];
+  if (!file) return alert('Choose a file first');
+  const btn = $('in-go'); btn.disabled = true; btn.textContent = 'Extracting…';
+  const fd = new FormData();
+  fd.append('deal', currentDeal); fd.append('doc_type', $('in-type').value); fd.append('file', file);
+  try { await api('/api/intake', fd); const d = await api('/api/deal?slug='+encodeURIComponent(currentDeal)); renderDrawer(d); loadBoard(); loadActions(); }
+  catch(e){ alert(e.message); btn.disabled = false; btn.textContent = 'Add document'; }
+}
+
+async function logEntry() {
+  const text = $('log-text').value.trim();
+  if (!text) return;
+  const btn = $('log-go'); btn.disabled = true;
+  try {
+    await api('/api/deal/log', { slug: currentDeal, summary: text, source: $('log-src').value });
+    const d = await api('/api/deal?slug='+encodeURIComponent(currentDeal)); renderDrawer(d);
+  } catch (e) { alert('Log failed — not saved: ' + e.message); btn.disabled = false; }
+}
+
+async function runCrosscheck() {
+  const out = $('ai-out'); out.classList.add('show');
+  out.innerHTML = '<span class="thinking">Reading every document on this deal, hunting for contradictions&hellip;</span>';
+  $('cc-btn').disabled = true;
+  try { const r = await api('/api/crosscheck', { slug: currentDeal });
+    out.innerHTML = `<strong>Cross-check — ${r.docs_compared} documents compared</strong>\n\n` + md(r.report);
+  } catch(e){ out.innerHTML = `<span class="thinking">${esc(e.message)}</span>`; }
+  $('cc-btn').disabled = false;
+}
+
+async function askDeal() {
+  const q = $('deal-q').value.trim(); if (!q) return;
+  const out = $('ai-out'); out.classList.add('show');
+  out.innerHTML = '<span class="thinking">Asking the brain (anchored to this deal)&hellip;</span>';
+  $('dq-btn').disabled = true;
+  try { const r = await api('/api/ask', { q, anchor: currentDeal });
+    out.innerHTML = md(r.answer)
+      + (r.citations.length ? `<div class="srcs">${r.citations.map(c=>`<span class="src" data-page="${esc(c)}">${esc(c.slice(0,44))}</span>`).join('')}</div>` : '')
+      + (r.gaps.length ? `<div class="gaps"><span class="g">What the brain doesn't know:</span> ${esc(r.gaps.join(' · '))}</div>` : '');
+  } catch(e){ out.innerHTML = `<span class="thinking">${esc(e.message)}</span>`; }
+  $('dq-btn').disabled = false;
+}
+
+/* ---------- add files ---------- */
+function openAddFiles() {
+  const dest = $('af-dest');
+  dest.innerHTML = '<option value="__brain__">Market intel / research (no deal)</option>' +
+    ALL_DEALS.filter(d => d.stage !== 'passed').map(d =>
+      `<option value="${esc(d.slug)}">Deal: ${esc(d.fields.address || d.title)}</option>`).join('');
+  $('af-type').innerHTML = DOCTYPES.map(t => `<option value="${t.key}">${esc(t.label)}</option>`).join('');
+  dest.onchange = () => { $('af-typewrap').style.display = dest.value === '__brain__' ? 'none' : 'block'; };
+  $('af-typewrap').style.display = 'none';
+  $('af-log').textContent = '';
+  $('addfiles').classList.add('show');
+}
+
+async function uploadFiles() {
+  const files = [...$('af-files').files];
+  if (!files.length) return alert('Choose at least one file');
+  const dest = $('af-dest').value, type = $('af-type').value || 'other';
+  const go = $('af-go'); go.disabled = true;
+  const log = $('af-log');
+  for (const f of files) {
+    log.textContent += `⏳ ${f.name}…\n`;
+    const fd = new FormData();
+    fd.append('deal', dest); fd.append('doc_type', type); fd.append('file', f);
+    try { await api('/api/intake', fd); log.textContent = log.textContent.replace(`⏳ ${f.name}…`, `✓ ${f.name} — extracted + indexed`); }
+    catch (e) { log.textContent = log.textContent.replace(`⏳ ${f.name}…`, `✗ ${f.name} — ${e.message}`); }
+  }
+  go.disabled = false;
+  loadIntel(); loadBoard(); loadActions();
+  if (dest !== '__brain__' && currentDeal === dest) { const d = await api('/api/deal?slug=' + encodeURIComponent(dest)); renderDrawer(d); }
+}
+
+/* ---------- new deal ---------- */
+async function openNewDeal() {
+  if (!STAGES.length) await loadBoard();
+  $('nd-stage').innerHTML = STAGES.filter(s=>s.key!=='passed').map(s=>`<option value="${s.key}">${esc(s.label)}</option>`).join('');
+  $('newdeal').classList.add('show');
+}
+async function createDeal() {
+  const g = id => $(id).value.trim();
+  if (!g('nd-address')) return alert('Address required');
+  $('nd-save').disabled = true;
+  const next = [];
+  if (g('nd-action')) next.push((g('nd-date') ? g('nd-date')+' — ' : '') + g('nd-action'));
+  else if (g('nd-date')) next.push(g('nd-date')+' — decide');
+  try {
+    const r = await api('/api/deal', {
+      address: g('nd-address'), submarket: g('nd-submarket'), property_type: g('nd-property_type'),
+      units: g('nd-units'), year_built: g('nd-year_built'), asking_price: g('nd-asking_price'),
+      broker: g('nd-broker'), stage: $('nd-stage').value, notes: g('nd-notes'),
+      next_actions: next,
+    });
+    $('newdeal').classList.remove('show');
+    await loadBoard(); await loadActions(); openDeal(r.slug);
+  } catch(e){
+    if (e.payload && e.payload.exists) {
+      if (confirm(e.message + '\n\nOpen the existing deal?')) { $('newdeal').classList.remove('show'); openDeal(e.payload.slug); }
+    } else alert(e.message);
+  }
+  $('nd-save').disabled = false;
+}
+
+/* ---------- bottom: intel + search + ask ---------- */
+async function loadIntel() {
+  const rows = await api('/api/intel');
+  $('intel').innerHTML = rows.map(p =>
+    `<div class="feed-item" data-page="${esc(p.slug)}"><span class="t">${esc(p.title)}</span></div>`).join('')
+    || '<div class="empty">Nothing yet.</div>';
+}
+let st;
+$('gq').addEventListener('input', () => { clearTimeout(st); st = setTimeout(async () => {
+  const q = $('gq').value.trim();
+  if (!q) { $('gres').innerHTML=''; return; }
+  const rows = await api('/api/search?q='+encodeURIComponent(q)).catch(()=>[]);
+  $('gres').innerHTML = rows.map(p =>
+    `<div class="feed-item" data-page="${esc(p.slug)}"><span class="m">${(p.score||0).toFixed(2)}</span><span class="t">${esc(p.slug.replace(/[-_]+/g,' '))}</span></div>`).join('');
+}, 320); });
+
+async function globalAsk() {
+  const q = $('gq').value.trim(); if (!q) return;
+  const out = $('g-ans'); out.classList.add('show');
+  out.innerHTML = '<span class="thinking">Reading your sources, writing a cited answer&hellip;</span>';
+  try { const r = await api('/api/ask', { q });
+    out.innerHTML = md(r.answer)
+      + (r.citations.length ? `<div class="srcs">${r.citations.map(c=>`<span class="src" data-page="${esc(c)}">${esc(c.slice(0,44))}</span>`).join('')}</div>` : '')
+      + (r.gaps.length ? `<div class="gaps"><span class="g">Gaps:</span> ${esc(r.gaps.join(' · '))}</div>` : '');
+  } catch(e){ out.innerHTML = `<span class="thinking">${esc(e.message)}</span>`; }
+}
+
+/* ---------- reader ---------- */
+async function openPage(slug) {
+  try {
+    const p = await api('/api/page?slug='+encodeURIComponent(slug));
+    $('r-title').textContent = p.title || slug;
+    $('r-slug').textContent = p.slug + (p.file_path ? '  ·  '+p.file_path : '');
+    $('r-content').textContent = p.content;
+    $('reader').classList.add('show');
+  } catch(e){ alert(e.message); }
+}
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target===m) m.classList.remove('show'); }));
+
+/* ---------- boot ---------- */
+(async () => {
+  api('/api/stats').then(s => $('st-pages').textContent = s.pages.toLocaleString()+' pages').catch(()=>{});
+  DOCTYPES = await api('/api/doctypes').catch(()=>[]);
+  await Promise.allSettled([
+    loadBoard().catch(e => $('board').innerHTML = `<div class="empty">Board failed to load — ${esc(e.message)}</div>`),
+    loadActions().catch(() => $('actions').innerHTML = '<span class="lbl">Needs attention</span><span class="empty">Couldn\'t load actions.</span>'),
+    loadIntel().catch(() => $('intel').innerHTML = '<div class="empty">Couldn\'t load intel.</div>'),
+  ]);
+})();
+</script>
+</body>
+</html>
